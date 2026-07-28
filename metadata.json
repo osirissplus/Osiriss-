@@ -1,0 +1,6 @@
+{
+  "name": "Osiriss+ VPN",
+  "description": "Fast, secure, open-source VPN service with WireGuard protocol, zero-logging, kill switch, split tunneling, global servers, and real-time speed test.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
