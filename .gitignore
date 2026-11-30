@@ -16,3 +16,8 @@
 local.properties
 .env
 debug.keystore
+# Tunnel core (.aar) is built in CI from tunnel-core/ — never commit the binary.
+/app/libs/core.aar
+# Tunnel dependencies are cloned in CI (and symlinked locally) — not part of the repo.
+/Xray-core-26.11.9
+/tun2socks-main

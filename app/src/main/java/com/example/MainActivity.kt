@@ -2,8 +2,10 @@ package com.example
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
@@ -56,6 +58,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: VpnViewModel = viewModel(factory = factory)
             val settings by viewModel.settings.collectAsState()
+            val context = LocalContext.current
+
+            // System VPN consent dialog: the engine asks for it on first
+            // connect; the result comes back here.
+            val permissionIntent by viewModel.permissionIntent.collectAsState()
+            val vpnPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                if (result.resultCode == android.app.Activity.RESULT_OK) {
+                    viewModel.onVpnPermissionGranted(context)
+                } else {
+                    viewModel.clearPermissionRequest()
+                }
+            }
+            LaunchedEffect(permissionIntent) {
+                permissionIntent?.let { vpnPermissionLauncher.launch(it) }
+            }
 
             OsirissVpnTheme(darkTheme = settings.isDarkMode) {
                 val navController = rememberNavController()

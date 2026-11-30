@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ fun ServerListScreen(
     val servers by viewModel.servers.collectAsState()
     val activeServer by viewModel.activeServer.collectAsState()
     val vpnStatus by viewModel.vpnStatus.collectAsState()
+    val context = LocalContext.current
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("ALL") } // ALL, FAVORITES, RECOMMENDED
@@ -142,7 +144,7 @@ fun ServerListScreen(
                         server = server,
                         isConnected = isCurrentConnected,
                         onConnect = {
-                            viewModel.selectServer(server)
+                            viewModel.selectServer(context, server)
                             onServerSelected()
                         },
                         onToggleFavorite = {

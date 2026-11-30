@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +32,7 @@ fun SettingsAndWidgetScreen(viewModel: VpnViewModel) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsState()
     val vpnStatus by viewModel.vpnStatus.collectAsState()
+    val servers by viewModel.servers.collectAsState()
 
     var showLanguageDialog by remember { mutableStateOf(false) }
 
@@ -136,6 +138,94 @@ fun SettingsAndWidgetScreen(viewModel: VpnViewModel) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Server key card — UUID + path, entered once, stored only on this phone.
+        val server = servers.firstOrNull { it.id == "weeny_xray" }
+        var uuidText by remember(server?.vlessUuid) { mutableStateOf(server?.vlessUuid ?: "") }
+        var wsPathText by remember(server?.wsPath) { mutableStateOf(server?.wsPath ?: "") }
+        var keySaved by remember { mutableStateOf(false) }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Key,
+                        contentDescription = "Server key",
+                        tint = VibrantTeal,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Server key",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "Paste the server key (UUID) and path once — they stay on this phone only and are never uploaded.",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = uuidText,
+                    onValueChange = { uuidText = it; keySaved = false },
+                    label = { Text("Server key (UUID)") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = wsPathText,
+                    onValueChange = { wsPathText = it; keySaved = false },
+                    label = { Text("Path") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = {
+                        viewModel.saveServerCredentials(uuidText, wsPathText)
+                        keySaved = true
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = VibrantTeal),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (keySaved) "Saved ✓" else "Save server key",
+                        color = TextDark,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (server?.vlessUuid?.isNotBlank() == true) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Key is saved on this phone.",
+                        fontSize = 12.sp,
+                        color = StatusGreen,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         // Home Screen App Widget Preview & Config Card
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -217,7 +307,7 @@ fun SettingsAndWidgetScreen(viewModel: VpnViewModel) {
                         }
 
                         Button(
-                            onClick = { viewModel.toggleConnect(null) },
+                            onClick = { viewModel.toggleConnect(context, null) },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (vpnStatus == VpnStatus.CONNECTED) StatusRed else VibrantTeal
                             ),

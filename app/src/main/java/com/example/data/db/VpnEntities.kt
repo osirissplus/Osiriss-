@@ -14,7 +14,14 @@ data class VpnServerEntity(
     val loadPercentage: Int,
     val isRecommended: Boolean = false,
     val wireguardPublicKey: String,
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    // Real tunnel fields (Xray VLESS over WebSocket). The UUID and WS path are
+    // secrets: they are entered once in Settings, never baked into the repo.
+    val host: String = "",
+    val port: Int = 443,
+    val vlessUuid: String = "",
+    val wsPath: String = "",
+    val useTls: Boolean = true
 )
 
 @Entity(tableName = "speed_test_records")
@@ -38,7 +45,7 @@ data class SplitTunnelAppEntity(
 @Entity(tableName = "vpn_settings")
 data class VpnSettingsEntity(
     @PrimaryKey val id: Int = 1,
-    val selectedServerId: String = "us_east_1",
+    val selectedServerId: String = "weeny_xray",
     val killSwitchEnabled: Boolean = true,
     val autoConnectBoot: Boolean = false,
     val wireguardMtu: Int = 1420,

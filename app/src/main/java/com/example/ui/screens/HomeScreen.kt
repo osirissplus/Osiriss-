@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +47,7 @@ fun HomeScreen(
     val sessionStats by viewModel.sessionStats.collectAsState()
     val settings by viewModel.settings.collectAsState()
     val servers by viewModel.servers.collectAsState()
+    val context = LocalContext.current
 
     val currentServer = activeServer ?: servers.firstOrNull { it.id == settings.selectedServerId } ?: servers.firstOrNull()
 
@@ -123,7 +125,7 @@ fun HomeScreen(
         // Main One-Click Connect Button Shield
         OneClickConnectButton(
             status = vpnStatus,
-            onClick = { viewModel.toggleConnect(currentServer) },
+            onClick = { viewModel.toggleConnect(context, currentServer) },
             viewModel = viewModel
         )
 

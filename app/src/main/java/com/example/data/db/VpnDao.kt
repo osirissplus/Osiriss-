@@ -14,6 +14,12 @@ interface VpnDao {
     @Query("UPDATE vpn_servers SET isFavorite = :isFavorite WHERE id = :serverId")
     suspend fun updateFavorite(serverId: String, isFavorite: Boolean)
 
+    @Query("SELECT * FROM vpn_servers WHERE id = :serverId LIMIT 1")
+    suspend fun getServerById(serverId: String): VpnServerEntity?
+
+    @Query("UPDATE vpn_servers SET vlessUuid = :uuid, wsPath = :wsPath WHERE id = :serverId")
+    suspend fun updateServerCredentials(serverId: String, uuid: String, wsPath: String)
+
     @Query("SELECT * FROM speed_test_records ORDER BY timestamp DESC LIMIT 20")
     fun getSpeedHistory(): Flow<List<SpeedTestRecordEntity>>
 

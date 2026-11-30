@@ -1,6 +1,7 @@
 package com.example.ui.viewmodels
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import androidx.lifecycle.ViewModel
@@ -36,6 +37,8 @@ class VpnViewModel(
     val vpnStatus: StateFlow<VpnStatus> = engine.status
     val activeServer: StateFlow<VpnServerEntity?> = engine.activeServer
     val sessionStats: StateFlow<VpnSessionStats> = engine.stats
+    val permissionIntent: StateFlow<Intent?> = engine.permissionIntent
+    val vpnError: StateFlow<String?> = engine.error
 
     val servers: StateFlow<List<VpnServerEntity>> = repository.allServers
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -61,25 +64,39 @@ class VpnViewModel(
         }
     }
 
-    fun toggleConnect(server: VpnServerEntity?) {
+    fun toggleConnect(context: Context, server: VpnServerEntity?) {
         val targetServer = server ?: servers.value.firstOrNull { it.id == settings.value.selectedServerId } ?: servers.value.firstOrNull()
         if (targetServer == null) return
 
         if (vpnStatus.value == VpnStatus.DISCONNECTED) {
-            engine.connect(targetServer)
+            engine.connect(context.applicationContext, targetServer)
         } else {
-            engine.disconnect()
+            engine.disconnect(context.applicationContext)
         }
     }
 
-    fun selectServer(server: VpnServerEntity) {
+    fun onVpnPermissionGranted(context: Context) {
+        engine.onPermissionGranted(context.applicationContext)
+    }
+
+    fun clearPermissionRequest() {
+        engine.clearPermissionRequest()
+    }
+
+    fun saveServerCredentials(uuid: String, wsPath: String) {
+        viewModelScope.launch {
+            repository.updateServerCredentials("weeny_xray", uuid, wsPath)
+        }
+    }
+
+    fun selectServer(context: Context, server: VpnServerEntity) {
         viewModelScope.launch {
             val currentSettings = settings.value
             repository.updateSettings(currentSettings.copy(selectedServerId = server.id))
             if (vpnStatus.value == VpnStatus.CONNECTED) {
-                engine.disconnect()
+                engine.disconnect(context.applicationContext)
                 delay(600)
-                engine.connect(server)
+                engine.connect(context.applicationContext, server)
             }
         }
     }
